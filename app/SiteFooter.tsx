@@ -58,7 +58,7 @@ export function SiteFooter() {
       <div className="footer__inner">
         <div>
           <strong className="footer__brand">Joy Stage Productions LLC</strong>
-          <div>Event landing page concept for Beks Battalion.</div>
+          <div>Live shows and entertainment for the moments worth gathering for.</div>
           <div className="footer__legal">
             <a className="footer__privacy" href="/contact">
               Contact Us
