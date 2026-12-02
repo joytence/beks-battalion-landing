@@ -85,3 +85,21 @@ export const soldOutShowMoments = [
     position: "center center",
   },
 ] as const;
+
+export const galleryCategories = [
+  {
+    title: "SVIP",
+    description: "The closest seats, best moments, and special access.",
+    items: soldOutShowMoments.slice(0, 3),
+  },
+  {
+    title: "Guests",
+    description: "The crowd, the laughs, and the energy in the room.",
+    items: soldOutShowMoments.slice(3, 7),
+  },
+  {
+    title: "Crew",
+    description: "The people behind the scenes who make show night happen.",
+    items: soldOutShowMoments.slice(7),
+  },
+] as const;

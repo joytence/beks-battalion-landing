@@ -4,7 +4,7 @@ import { getMetaTrackingContext, sendMetaCapiEvent } from "@/lib/meta-capi";
 const recipient = "joy.tence@joystageproductions.com";
 const sender = "Joy Stage Productions <inquiries@joystageproductions.com>";
 
-type InquiryKind = "support" | "ticket" | "sponsor";
+type InquiryKind = "support" | "ticket" | "sponsor" | "feedback";
 
 type InquiryPayload = {
   businessName?: unknown;
@@ -15,6 +15,8 @@ type InquiryPayload = {
   name?: unknown;
   phone?: unknown;
   quantity?: unknown;
+  rating?: unknown;
+  allowPublicReview?: unknown;
   sourceUrl?: unknown;
   trackingConsent?: unknown;
 };
@@ -41,6 +43,8 @@ function buildInquiryLines(payload: {
   name: string;
   phone: string;
   quantity: string;
+  rating: string;
+  allowPublicReview: boolean;
 }) {
   return [
     ["Inquiry Type", payload.inquiryLabel],
@@ -50,6 +54,10 @@ function buildInquiryLines(payload: {
     ["Name", payload.name],
     ["Email", payload.email],
     ["Phone", payload.phone || "Not provided"],
+    ...(payload.rating ? [["Rating", payload.rating]] : []),
+    ...(payload.inquiryLabel === "Audience Feedback"
+      ? [["May feature publicly", payload.allowPublicReview ? "Yes — first name only" : "No"]]
+      : []),
     ["Message", payload.message || "Please contact me with more information."],
   ];
 }
@@ -69,12 +77,14 @@ export async function POST(request: Request) {
   const email = clean(payload.email);
   const phone = clean(payload.phone);
   const quantity = clean(payload.quantity);
+  const rating = clean(payload.rating);
+  const allowPublicReview = payload.allowPublicReview === true;
   const businessName = clean(payload.businessName);
   const message = clean(payload.message);
   const sourceUrl = clean(payload.sourceUrl) || request.headers.get("referer") || "";
   const trackingConsent = payload.trackingConsent === true;
 
-  if (kind !== "support" && kind !== "ticket" && kind !== "sponsor") {
+  if (kind !== "support" && kind !== "ticket" && kind !== "sponsor" && kind !== "feedback") {
     return NextResponse.json({ message: "Please choose a valid inquiry type." }, { status: 400 });
   }
 
@@ -106,9 +116,21 @@ export async function POST(request: Request) {
     );
   }
 
-  const inquiryLabel =
-    kind === "ticket" ? "Ticket Inquiry" : kind === "sponsor" ? "Sponsor Inquiry" : "Customer Support";
-  const subject = `Beks Battalion ${inquiryLabel} - ${itemName}`;
+  if (kind === "feedback" && (!rating || !message)) {
+    return NextResponse.json(
+      { message: "Please select a rating and add your feedback before sending." },
+      { status: 400 },
+    );
+  }
+
+  const inquiryLabel = kind === "ticket"
+    ? "Ticket Inquiry"
+    : kind === "sponsor"
+      ? "Sponsor Inquiry"
+      : kind === "feedback"
+        ? "Audience Feedback"
+        : "Website Inquiry";
+  const subject = `Joy Stage Productions ${inquiryLabel} - ${itemName}`;
   const lines = buildInquiryLines({
     businessName,
     email,
@@ -118,6 +140,8 @@ export async function POST(request: Request) {
     name,
     phone,
     quantity,
+    rating,
+    allowPublicReview,
   });
   const text = lines.map(([label, value]) => `${label}: ${value}`).join("\n");
   const html = `

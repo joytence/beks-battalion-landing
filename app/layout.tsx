@@ -27,28 +27,33 @@ const monoton = Monoton({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.joystageproductions.com"),
-  title: "Beks Battalion",
-  description: "Beks Battalion live comedy event landing page for tickets, lineup, and sponsors.",
+  title: "Joy Stage Productions | Live Entertainment in San Diego",
+  description: "Live shows and tailored entertainment by Joy Stage Productions in San Diego and Southern California.",
+  icons: {
+    icon: "/joy-stage-favicon.png",
+    shortcut: "/joy-stage-favicon.png",
+    apple: "/joy-stage-favicon.png",
+  },
   openGraph: {
-    title: "Beks Battalion",
-    description: "Beks Battalion live comedy event landing page for tickets, lineup, and sponsors.",
+    title: "Joy Stage Productions | Live Entertainment in San Diego",
+    description: "Live shows and tailored entertainment by Joy Stage Productions in San Diego and Southern California.",
     url: "https://www.joystageproductions.com",
     siteName: "Joy Stage Productions LLC",
     images: [
       {
-        url: "/assets/hero-preview-metadata.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Beks Battalion hero preview poster",
+        url: "/assets/jsp-logo-dark-transparent.png",
+        width: 1254,
+        height: 1254,
+        alt: "Joy Stage Productions logo",
       },
     ],
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Beks Battalion",
-    description: "Beks Battalion live comedy event landing page for tickets, lineup, and sponsors.",
-    images: ["/assets/hero-preview-metadata.jpg"],
+    title: "Joy Stage Productions | Live Entertainment in San Diego",
+    description: "Live shows and tailored entertainment by Joy Stage Productions in San Diego and Southern California.",
+    images: ["/assets/jsp-logo-dark-transparent.png"],
   },
 };
 

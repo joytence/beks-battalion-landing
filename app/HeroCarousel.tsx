@@ -36,6 +36,7 @@ export function HeroCarousel({
   openOnDoubleClick = false,
   fullPageHref,
   lightboxAriaLabel = "Image slideshow",
+  showDots = true,
 }: {
   items: readonly HeroFace[];
   ariaLabel?: string;
@@ -43,11 +44,13 @@ export function HeroCarousel({
   openOnDoubleClick?: boolean;
   fullPageHref?: string;
   lightboxAriaLabel?: string;
+  showDots?: boolean;
 }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const pointerStartX = useRef<number | null>(null);
+  const touchStartX = useRef<number | null>(null);
   const resumeTimerId = useRef<number | null>(null);
 
   function goNext() {
@@ -71,6 +74,20 @@ export function HeroCarousel({
     }, 2000);
   }
 
+  function handleSwipe(swipeDistance: number) {
+    if (Math.abs(swipeDistance) < 36) {
+      return;
+    }
+
+    pauseBriefly();
+
+    if (swipeDistance > 0) {
+      goPrev();
+    } else {
+      goNext();
+    }
+  }
+
   function openLightbox(index: number) {
     if (!openOnDoubleClick) {
       return;
@@ -79,7 +96,7 @@ export function HeroCarousel({
     pauseBriefly();
 
     if (fullPageHref) {
-      window.location.href = `${fullPageHref}?slide=${index}`;
+      window.location.href = `${fullPageHref}${fullPageHref.includes("?") ? "&" : "?"}slide=${index}`;
       return;
     }
 
@@ -144,6 +161,13 @@ export function HeroCarousel({
   }, [lightboxIndex, items.length]);
 
   const lightboxItem = lightboxIndex === null ? null : items[lightboxIndex];
+  const visibleSlides = items
+    .map((artist, index) => ({
+      artist,
+      index,
+      offset: getCarouselOffset(index, activeIndex, items.length),
+    }))
+    .filter(({ offset }) => Math.abs(offset) <= 1);
 
   return (
     <div
@@ -155,31 +179,51 @@ export function HeroCarousel({
         role="region"
         aria-live="polite"
         tabIndex={0}
+        onDoubleClick={() => {
+          openLightbox(activeIndex);
+        }}
         onPointerDown={(event) => {
+          if (event.pointerType === "touch") {
+            return;
+          }
+
+          event.currentTarget.setPointerCapture(event.pointerId);
           pointerStartX.current = event.clientX;
         }}
         onPointerUp={(event) => {
+          if (event.pointerType === "touch") {
+            return;
+          }
+
           if (pointerStartX.current === null) {
             return;
           }
 
           const swipeDistance = event.clientX - pointerStartX.current;
           pointerStartX.current = null;
-
-          if (Math.abs(swipeDistance) < 36) {
-            return;
-          }
-
-          pauseBriefly();
-
-          if (swipeDistance > 0) {
-            goPrev();
-          } else {
-            goNext();
-          }
+          handleSwipe(swipeDistance);
         }}
         onPointerCancel={() => {
           pointerStartX.current = null;
+        }}
+        onTouchStart={(event) => {
+          touchStartX.current = event.touches[0]?.clientX ?? null;
+        }}
+        onTouchEnd={(event) => {
+          if (touchStartX.current === null) {
+            return;
+          }
+
+          const endX = event.changedTouches[0]?.clientX;
+
+          if (endX !== undefined) {
+            handleSwipe(endX - touchStartX.current);
+          }
+
+          touchStartX.current = null;
+        }}
+        onTouchCancel={() => {
+          touchStartX.current = null;
         }}
         onKeyDown={(event) => {
           if (event.key === "ArrowLeft") {
@@ -200,22 +244,13 @@ export function HeroCarousel({
           }
         }}
       >
-        {items.map((artist, index) => {
-          const offset = getCarouselOffset(index, activeIndex, items.length);
-          const isVisible = Math.abs(offset) <= 1;
-
-          return (
+        {visibleSlides.map(({ artist, index, offset }) => (
             <article
-              key={artist.name}
+              key={artist.image}
               className={`hero-slide hero-slide--${artist.tone}`}
               data-offset={offset}
               data-active={index === activeIndex}
-              aria-hidden={!isVisible}
-              onDoubleClick={() => {
-                if (index === activeIndex) {
-                  openLightbox(index);
-                }
-              }}
+              aria-hidden={index !== activeIndex}
               style={
                 {
                   "--hero-face-image": `url(${artist.image})`,
@@ -237,26 +272,27 @@ export function HeroCarousel({
                 <div className="hero-slide__name">{artist.name}</div>
               </div>
             </article>
-          );
-        })}
+          ))}
       </div>
 
-      <div className="hero-carousel__dots" aria-label={dotAriaLabel}>
-        {items.map((artist, index) => (
-          <button
-            key={artist.name}
-            type="button"
-            className="hero-carousel__dot"
-            data-active={index === activeIndex}
-            onClick={() => {
-              pauseBriefly();
-              setActiveIndex(index);
-            }}
-            aria-label={`Show ${artist.name}`}
-            aria-pressed={index === activeIndex}
-          />
-        ))}
-      </div>
+      {showDots ? (
+        <div className="hero-carousel__dots" aria-label={dotAriaLabel}>
+          {items.map((artist, index) => (
+            <button
+              key={artist.image}
+              type="button"
+              className="hero-carousel__dot"
+              data-active={index === activeIndex}
+              onClick={() => {
+                pauseBriefly();
+                setActiveIndex(index);
+              }}
+              aria-label={`Show ${artist.name}`}
+              aria-pressed={index === activeIndex}
+            />
+          ))}
+        </div>
+      ) : null}
 
       {openOnDoubleClick && lightboxItem ? (
         <div className="media-lightbox" role="dialog" aria-modal="true" aria-label={lightboxAriaLabel}>

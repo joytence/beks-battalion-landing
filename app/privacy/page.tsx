@@ -23,7 +23,7 @@ export default function PrivacyPage() {
         <div className="privacy-section">
           <h2>What We Collect</h2>
           <p>
-            When you submit a ticket or sponsor inquiry, we collect the details
+            When you submit a ticket, sponsor inquiry, or event feedback form, we collect the details
             you provide, such as your name, email address, phone number, ticket
             quantity, business name, selected package, and message.
           </p>
@@ -32,7 +32,7 @@ export default function PrivacyPage() {
         <div className="privacy-section">
           <h2>How We Use Your Information</h2>
           <ul className="privacy-list">
-            <li>To respond to ticket and sponsor inquiries.</li>
+            <li>To respond to ticket, sponsor, and event feedback inquiries.</li>
             <li>To send event follow-up information you requested.</li>
             <li>To understand interest in the Beks Battalion event.</li>
           </ul>
