@@ -32,7 +32,7 @@ export default function Page() {
           <img src="/assets/joy-stage-horizontal-logo.png" alt="Joy Stage Productions — We plan. We produce. We perform. You shine." />
         </a>
         <nav aria-label="Main navigation">
-          <a href="/soul-brothers">Soul Brothers</a>
+          <a href="https://soul-brothers-8767-preview.vercel.app/">Soul Brothers</a>
           <a href="/beks-battalion">Beks Battalion</a>
           <a href="#about">About JSP</a>
           <a href="/contact" className="jsp-nav-cta">Contact us</a>
@@ -46,7 +46,7 @@ export default function Page() {
           <p className="jsp-lede">We bring artists and audiences together for live experiences worth sharing. Discover our next show or talk with us about producing entertainment for your event.</p>
           <p className="jsp-next-show"><span>Next on stage</span><strong>Soul Brothers · May 28, 2027 · San Diego</strong></p>
           <div className="jsp-actions">
-            <a className="jsp-button jsp-button--bright" href="/soul-brothers">See Soul Brothers details</a>
+            <a className="jsp-button jsp-button--bright" href="https://soul-brothers-8767-preview.vercel.app/">See Soul Brothers details</a>
             <a className="jsp-text-link" href="/contact?topic=Plan%20a%20private%20event">Plan an event</a>
           </div>
           <div className="jsp-hero-note"><span aria-hidden="true">✦</span> We plan. We produce. You shine.</div>
@@ -103,7 +103,7 @@ export default function Page() {
             <h3>Soul Brothers</h3>
             <p className="jsp-event-subtitle">Live in San Diego</p>
             <div className="jsp-event-meta"><span>Friday, May 28, 2027 · 7:00 PM–10:00 PM</span><span>Four Points by Sheraton · San Diego, California</span></div>
-            <a href="/soul-brothers" className="jsp-event-link">See Soul Brothers details</a>
+            <a href="https://soul-brothers-8767-preview.vercel.app/" className="jsp-event-link">See Soul Brothers details</a>
           </div>
         </article>
       </section>
